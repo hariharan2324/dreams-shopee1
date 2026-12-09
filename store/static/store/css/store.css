@@ -1,0 +1,93 @@
+/* Small additions layered on top of Tailwind (loaded from the Play CDN). */
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #66224d;
+  color: #fdf8f1;
+}
+
+/* Consistent visible focus ring for keyboard users. */
+:focus-visible {
+  outline: 2px solid #66224d;
+  outline-offset: 2px;
+}
+
+/* Hide the default accordion markers (we draw our own chevrons). */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Horizontal chip rows without a scrollbar. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Number inputs: hide spinners for the price fields. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Wishlist heart filled state. */
+[data-wishlist-toggle].is-saved svg {
+  fill: #66224d;
+  stroke: #66224d;
+}
+
+/* Product gallery thumbnails. */
+[data-gallery-thumb].is-active {
+  border-color: #66224d;
+}
+
+/* Toast animation. */
+@keyframes ds-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ds-toast {
+  animation: ds-toast-in 0.22s ease-out both;
+}
+
+/* Drawer fade. */
+@keyframes ds-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawer-enter {
+  animation: ds-fade 0.18s ease-out both;
+}

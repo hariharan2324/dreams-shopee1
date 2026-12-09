@@ -1,0 +1,87 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Your bag · {{ store_info.name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-8xl px-4 pt-6 sm:px-6 lg:px-8">
+  {% include "store/partials/breadcrumbs.html" %}
+</div>
+
+<section class="mx-auto max-w-8xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Almost yours</p>
+      <h1 class="mt-2 font-serif text-[2.1rem] leading-tight sm:text-[2.7rem]">Your bag</h1>
+    </div>
+    <p class="text-[13px] text-muted-foreground"><span data-cart-count-text>0</span> <span data-cart-count-label>items</span></p>
+  </div>
+
+  <!-- Empty state -->
+  <div data-cart-empty class="hidden">
+    <div class="mt-10 rounded-3xl border border-dashed border-border bg-card/60 px-6 py-16 text-center">
+      <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary text-primary">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      </span>
+      <h2 class="mt-5 font-serif text-2xl">Your bag is empty</h2>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">Start with the new arrivals or browse the full collection — sarees, shirts and kidswear.</p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a href="{% url 'shop_new' %}" class="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90">Shop new arrivals</a>
+        <a href="{% url 'shop' %}" class="rounded-full border border-border px-6 py-3 text-sm font-medium transition hover:border-primary hover:text-primary">Browse all products</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart content -->
+  <div data-cart-content class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14">
+    <div>
+      <div class="hidden grid-cols-[1fr_auto_auto] gap-4 border-b border-border pb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:grid">
+        <span>Item</span>
+        <span class="w-32 text-center">Quantity</span>
+        <span class="w-20 text-right">Total</span>
+      </div>
+      <div data-cart-lines class="divide-y divide-border"></div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <a href="{% url 'shop' %}" class="inline-flex items-center gap-2 text-sm font-medium text-primary underline underline-offset-4">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          Continue shopping
+        </a>
+        <a href="{% url 'wishlist' %}" class="text-sm text-muted-foreground transition hover:text-primary">View saved items</a>
+      </div>
+    </div>
+
+    <aside class="lg:sticky lg:top-28 lg:self-start">
+      <div class="rounded-2xl border border-border bg-card p-6">
+        <h2 class="font-serif text-xl">Order summary</h2>
+
+        <div class="mt-5 space-y-3 text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-muted-foreground">Subtotal</span>
+            <span data-summary-subtotal class="font-medium">₹0</span>
+          </div>
+          <div data-summary-savings-row class="hidden items-center justify-between text-success">
+            <span>You save</span>
+            <span data-summary-savings class="font-medium">₹0</span>
+          </div>
+          <div class="flex items-center justify-between border-t border-border pt-3 text-base">
+            <span class="font-semibold">Total</span>
+            <span data-summary-total class="font-semibold">₹0</span>
+          </div>
+          <p class="text-[11.5px] text-muted-foreground">Inclusive of all taxes.</p>
+        </div>
+
+        <a href="{% url 'checkout' %}" data-checkout-link class="mt-5 flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90">
+          Proceed to checkout
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="mt-4 rounded-2xl border border-border bg-card/60 p-4 text-[12.5px] text-muted-foreground">
+        <p class="font-medium text-foreground">Need a hand?</p>
+        <p class="mt-1">Call the store on <a href="tel:{{ store_info.phone_link }}" class="text-primary underline underline-offset-2">{{ store_info.phone }}</a> or message us on WhatsApp for size help.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

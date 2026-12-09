@@ -1,0 +1,83 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Create account · {{ store_info.name }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-8xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+  <div class="grid overflow-hidden rounded-3xl border border-border bg-card lg:grid-cols-2">
+    {% include "store/partials/auth_aside.html" with aside_title="A wardrobe for every occasion" aside_text="Create an account for faster checkout, saved addresses and order updates." %}
+
+    <div class="px-6 py-10 sm:px-12 sm:py-14">
+      <div class="mx-auto max-w-md">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Join us</p>
+        <h1 class="mt-2 font-serif text-[2rem] leading-tight">Create your account</h1>
+        <p class="mt-2 text-[13.5px] text-muted-foreground">Already have one? <a href="{% url 'login' %}" class="font-medium text-primary underline underline-offset-4">Sign in</a></p>
+
+        <form method="post" action="{% url 'register' %}" class="mt-8 space-y-5" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-[12.5px] text-destructive" role="alert">
+              {{ form.non_field_errors.0 }}
+            </div>
+          {% endif %}
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="{{ form.first_name.id_for_label }}" class="block text-[12px] font-medium">{{ form.first_name.label }}</label>
+              {{ form.first_name }}
+              {% for error in form.first_name.errors %}
+                <p class="mt-1 text-[11.5px] text-destructive">{{ error }}</p>
+              {% endfor %}
+            </div>
+            <div>
+              <label for="{{ form.last_name.id_for_label }}" class="block text-[12px] font-medium">{{ form.last_name.label }}</label>
+              {{ form.last_name }}
+              {% for error in form.last_name.errors %}
+                <p class="mt-1 text-[11.5px] text-destructive">{{ error }}</p>
+              {% endfor %}
+            </div>
+          </div>
+          <div>
+            <label for="{{ form.email.id_for_label }}" class="block text-[12px] font-medium">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}
+              <p class="mt-1 text-[11.5px] text-destructive">{{ error }}</p>
+            {% endfor %}
+          </div>
+          <div>
+            <label for="{{ form.phone_number.id_for_label }}" class="block text-[12px] font-medium">{{ form.phone_number.label }}</label>
+            {{ form.phone_number }}
+            {% for error in form.phone_number.errors %}
+              <p class="mt-1 text-[11.5px] text-destructive">{{ error }}</p>
+            {% endfor %}
+          </div>
+          <div>
+            <label for="{{ form.password.id_for_label }}" class="block text-[12px] font-medium">{{ form.password.label }}</label>
+            <div class="relative mt-1.5">
+              {{ form.password }}
+              <button type="button" data-toggle-password="{{ form.password.id_for_label }}" class="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground" aria-label="Show password">
+                <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            {% for error in form.password.errors %}
+              <p class="mt-1 text-[11.5px] text-destructive">{{ error }}</p>
+            {% endfor %}
+            <p class="mt-1.5 text-[11.5px] text-muted-foreground">Use 8 or more characters with a mix of letters and numbers.</p>
+          </div>
+          <label class="flex items-start gap-2 text-[12.5px] text-muted-foreground">
+            {{ form.accept_terms }}
+            <span>I agree to the <a href="{% url 'policy' 'terms' %}" class="text-primary underline underline-offset-2">terms</a> and <a href="{% url 'policy' 'privacy-policy' %}" class="text-primary underline underline-offset-2">privacy policy</a>.</span>
+          </label>
+          {% for error in form.accept_terms.errors %}
+            <p class="text-[11.5px] text-destructive">{{ error }}</p>
+          {% endfor %}
+
+          <button type="submit" class="w-full rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90">Create account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "dashboard/shell.html" %}
+{% load static %}
+
+{% block title %}{% if editing %}Edit product{% else %}Add product{% endif %}{% endblock %}
+
+{% block dashboard_scripts %}
+  <script src="{% static 'store/js/dashboard-products.js' %}" defer></script>
+{% endblock %}
+
+{% block main %}
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="dashboard-title">{% if editing %}Edit product{% else %}Add product{% endif %}</h1>
+    {% if editing %}<p class="mt-2 break-words text-stone-600">{{ product.name }}{% if product.archived_at %} &middot; Archived{% endif %}</p>{% endif %}
+  </div>
+  <a class="dashboard-secondary" href="{% url 'dashboard:products' %}">Back to products</a>
+</div>
+
+{% if save_error or form.errors or images.total_error_count or variants.total_error_count %}
+  <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
+    {% if save_error %}{{ save_error }}{% else %}The product could not be saved. Check the fields below.{% endif %}
+  </div>
+{% endif %}
+{% if form.non_field_errors %}<div class="mt-3 text-sm text-red-800" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% if form.revision.errors %}<div class="mt-3 text-sm text-red-800" role="alert">{{ form.revision.errors }}</div>{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="mt-6 grid gap-5" data-product-editor>
+  {% csrf_token %}
+  {{ form.revision }}
+  <section class="dashboard-panel p-5 sm:p-6" aria-labelledby="product-details">
+    <h2 id="product-details" class="text-xl font-semibold">Product details</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {% include "dashboard/products/field.html" with field=form.name %}
+      {% include "dashboard/products/field.html" with field=form.sku %}
+      {% include "dashboard/products/field.html" with field=form.category %}
+      {% include "dashboard/products/field.html" with field=form.subcategory %}
+      <div class="sm:col-span-2">{% include "dashboard/products/field.html" with field=form.description %}</div>
+      <div class="sm:col-span-2">{% include "dashboard/products/field.html" with field=form.fabric %}</div>
+      <div class="sm:col-span-2">{% include "dashboard/products/field.html" with field=form.care_instructions %}</div>
+    </div>
+  </section>
+
+  <section class="dashboard-panel p-5 sm:p-6" aria-labelledby="product-prices">
+    <h2 id="product-prices" class="text-xl font-semibold">Pricing and visibility</h2>
+    <p class="mt-2 text-sm text-stone-600">Set a lower selling price to offer a discount.</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {% include "dashboard/products/field.html" with field=form.original_price %}
+      {% include "dashboard/products/field.html" with field=form.selling_price %}
+    </div>
+    <div class="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+      {% include "dashboard/products/field.html" with field=form.is_published %}
+      {% include "dashboard/products/field.html" with field=form.is_new_arrival %}
+      {% include "dashboard/products/field.html" with field=form.is_on_sale %}
+    </div>
+  </section>
+
+  <section class="dashboard-panel p-5 sm:p-6" aria-labelledby="product-photos" data-formset="images">
+    <h2 id="product-photos" class="text-xl font-semibold">Product photos</h2>
+    <p class="mt-2 text-sm text-stone-600">Use JPEG, PNG or WebP. The first photo is shown on product cards.</p>
+    {{ images.management_form }}
+    {% if images.non_form_errors %}<div class="mt-3 text-sm text-red-800" role="alert">{{ images.non_form_errors }}</div>{% endif %}
+    <div class="mt-4 grid gap-3" data-rows>
+      {% for row in images %}{% include "dashboard/products/image_row.html" %}{% endfor %}
+    </div>
+    <template data-empty>{% include "dashboard/products/image_row.html" with row=images.empty_form %}</template>
+    <button type="button" class="dashboard-secondary mt-4" data-add-row hidden>Add another photo</button>
+  </section>
+
+  <section class="dashboard-panel p-5 sm:p-6" aria-labelledby="product-stock" data-formset="variants">
+    <h2 id="product-stock" class="text-xl font-semibold">Sizes, colours and online stock</h2>
+    <p class="mt-2 text-sm text-stone-600">Give each purchasable option its own SKU and stock. If the product has no options, add a variant with size and colour blank.</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <fieldset class="dashboard-field" data-options="sizes">
+        <legend class="mb-2 font-semibold">Sizes</legend>
+        {{ form.sizes }}
+        {{ form.sizes.errors }}
+      </fieldset>
+      <fieldset class="dashboard-field" data-options="colors">
+        <legend class="mb-2 font-semibold">Colours</legend>
+        {{ form.colors }}
+        {{ form.colors.errors }}
+      </fieldset>
+    </div>
+    {% if perms.store.add_size %}
+      <details class="mt-4" data-create-option="{% url 'dashboard:product_size_add' %}" data-target="sizes" hidden>
+        <summary class="cursor-pointer font-medium text-plum">Add a size</summary>
+        <div class="dashboard-field mt-2 flex flex-wrap items-end gap-3">
+          <div><label for="new-size">Size name</label><input id="new-size" data-option-name maxlength="32"></div>
+          <button type="button" class="dashboard-secondary" data-create>Add size</button>
+        </div>
+        <p class="mt-2 text-sm" data-feedback role="status"></p>
+      </details>
+    {% endif %}
+    {% if perms.store.add_color %}
+      <details class="mt-4" data-create-option="{% url 'dashboard:product_colour_add' %}" data-target="colors" hidden>
+        <summary class="cursor-pointer font-medium text-plum">Add a colour</summary>
+        <div class="dashboard-field mt-2 flex flex-wrap items-end gap-3">
+          <div><label for="new-colour">Colour name</label><input id="new-colour" data-option-name maxlength="40"></div>
+          <div><label for="new-hex">Hex code (optional)</label><input id="new-hex" placeholder="#66224d" data-option-hex maxlength="7"></div>
+          <button type="button" class="dashboard-secondary" data-create>Add colour</button>
+        </div>
+        <p class="mt-2 text-sm" data-feedback role="status"></p>
+      </details>
+    {% endif %}
+    <div class="mt-5 border-t border-stone-200 pt-4">
+      <h3 class="text-lg font-semibold">Variants</h3>
+      {{ variants.management_form }}
+      {% if variants.non_form_errors %}<div class="mt-3 text-sm text-red-800" role="alert">{{ variants.non_form_errors }}</div>{% endif %}
+      <div class="mt-3 grid gap-3" data-rows>
+        {% for row in variants %}{% include "dashboard/products/variant_row.html" %}{% endfor %}
+      </div>
+      <template data-empty>{% include "dashboard/products/variant_row.html" with row=variants.empty_form %}</template>
+      <button type="button" class="dashboard-secondary mt-4" data-add-row hidden>Add another variant</button>
+    </div>
+  </section>
+
+  <div class="flex flex-wrap gap-3">
+    <button type="submit" class="dashboard-primary">Save product</button>
+    <a href="{% url 'dashboard:products' %}" class="dashboard-secondary">Cancel edits</a>
+  </div>
+</form>
+
+{% if editing %}
+  <div class="mt-6 border-t border-stone-200 pt-5">
+    {% if product.archived_at %}
+      <form method="post" action="{% url 'dashboard:product_restore' product.pk %}">
+        {% csrf_token %}<button type="submit" class="dashboard-secondary">Restore to drafts</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'dashboard:product_archive' product.pk %}" data-confirm="Archive this product and hide it from the storefront?">
+        {% csrf_token %}<button type="submit" class="dashboard-danger">Archive product</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

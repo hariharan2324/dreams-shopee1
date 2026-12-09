@@ -1,0 +1,11 @@
+{% extends "dashboard/shell.html" %}
+
+{% block title %}{{ page.label }}{% endblock %}
+
+{% block main %}
+<h1 class="dashboard-title">{{ page.label }}</h1>
+<section class="dashboard-panel mt-6 max-w-2xl p-6 sm:p-8" aria-labelledby="section-status">
+  <h2 id="section-status" class="text-lg font-semibold">Management is not available yet</h2>
+  <a href="{% url 'dashboard:home' %}" class="dashboard-secondary mt-5">Back to dashboard</a>
+</section>
+{% endblock %}

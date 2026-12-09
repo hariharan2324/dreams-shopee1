@@ -1,0 +1,40 @@
+{% extends "dashboard/shell.html" %}
+{% load static %}
+
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} {{ taxonomy.singular }}{% endblock %}
+
+{% block dashboard_scripts %}
+  <script src="{% static 'store/js/dashboard-taxonomy.js' %}" defer></script>
+{% endblock %}
+
+{% block main %}
+{% include "dashboard/taxonomy/tabs.html" %}
+<h1 class="dashboard-title">{% if editing %}Edit{% else %}Add{% endif %} {{ taxonomy.singular }}</h1>
+<form method="post" enctype="multipart/form-data" class="dashboard-panel mt-6 grid max-w-2xl gap-5 p-5 sm:p-7">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="rounded-lg bg-red-50 p-3 text-red-800" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}
+    {% if field.name == "image" %}
+      <div>
+        {% include "dashboard/products/field.html" %}
+        <p class="mt-2 text-sm text-stone-600">JPEG, PNG or WebP, up to 10 MB.</p>
+        <img data-taxonomy-preview class="mt-4 h-32 w-32 rounded-lg object-cover" alt="Homepage photo preview"{% if photo_url %} src="{{ photo_url }}"{% else %} hidden{% endif %}>
+      </div>
+    {% elif field.name == "hex_code" %}
+      <div class="flex flex-wrap items-start gap-4">
+        {% include "dashboard/products/field.html" %}
+        <div class="dashboard-field" data-swatch-picker hidden>
+          <label for="swatch-picker">Pick a colour</label>
+          <input id="swatch-picker" type="color" value="#66224d">
+        </div>
+      </div>
+    {% else %}
+      {% include "dashboard/products/field.html" %}
+    {% endif %}
+  {% endfor %}
+  <div class="flex flex-wrap gap-2">
+    <button type="submit" class="dashboard-primary">Save {{ taxonomy.singular }}</button>
+    <a class="dashboard-secondary" href="{% if can_view %}{% url taxonomy.list_route %}{% else %}{% url 'dashboard:home' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

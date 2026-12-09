@@ -1,0 +1,14 @@
+{% for item in order.items.all %}
+  <div class="flex items-center gap-3">
+    <span aria-hidden="true" class="grid h-16 w-14 shrink-0 place-items-center rounded-lg bg-secondary font-serif text-lg text-primary">{{ item.product_name|first }}</span>
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-[13.5px] font-medium">{{ item.product_name }}</p>
+      <p class="text-[12px] text-muted-foreground">
+        {% if item.color %}{{ item.color }} &middot; {% endif %}
+        {% if item.size %}Size {{ item.size }} &middot; {% endif %}
+        Qty {{ item.quantity }}
+      </p>
+    </div>
+    <p class="text-[13px] font-medium">&#8377;{{ item.line_total|floatformat:"2g" }}</p>
+  </div>
+{% endfor %}

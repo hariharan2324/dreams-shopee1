@@ -1,0 +1,57 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}{{ policy.title }} · {{ store_info.name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-8xl px-4 pt-6 sm:px-6 lg:px-8">
+  {% include "store/partials/breadcrumbs.html" %}
+</div>
+
+<section class="mx-auto max-w-8xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16">
+    <aside>
+      <div class="lg:sticky lg:top-28">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Policies</p>
+        <nav class="mt-3 space-y-1">
+          {% for slug, item in policies.items %}
+            <a href="{% url 'policy' slug %}" class="block rounded-lg px-3 py-2 text-[13px] transition {% if slug == policy_slug %}bg-secondary font-medium text-primary{% else %}text-foreground/70 hover:bg-secondary/60{% endif %}">{{ item.title }}</a>
+          {% endfor %}
+        </nav>
+        <div class="mt-6 rounded-2xl bg-secondary/70 p-4 text-[12px] leading-relaxed text-muted-foreground">
+          <p class="font-medium text-foreground">Questions?</p>
+          <p class="mt-1">Write to <a href="mailto:{{ store_info.email }}" class="text-primary underline underline-offset-2">{{ store_info.email }}</a> or call {{ store_info.phone }}.</p>
+        </div>
+      </div>
+    </aside>
+
+    <article class="max-w-3xl">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Last updated {{ policy.updated }}</p>
+      <h1 class="mt-2 font-serif text-[2.1rem] leading-tight sm:text-[2.7rem]">{{ policy.title }}</h1>
+      <p class="mt-3 text-[15px] leading-relaxed text-muted-foreground">{{ policy.intro }}</p>
+
+      <div class="mt-10 space-y-8">
+        {% for section in policy.sections %}
+          <section>
+            <h2 class="font-serif text-xl">{{ section.heading }}</h2>
+            <ul class="mt-3 space-y-2.5 border-l border-border pl-5 text-[13.5px] leading-relaxed text-muted-foreground">
+              {% for paragraph in section.body %}
+                <li class="relative before:absolute before:-left-[23px] before:top-[7px] before:h-1.5 before:w-1.5 before:rounded-full before:bg-primary/40">{{ paragraph }}</li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+
+      <div class="mt-12 rounded-2xl border border-border bg-card p-6">
+        <h2 class="font-serif text-lg">Still need help?</h2>
+        <p class="mt-1.5 text-[13px] text-muted-foreground">Our team at Main Bazaar Road answers calls and WhatsApp messages every day.</p>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <a href="{% url 'contact' %}" class="rounded-full bg-primary px-5 py-2.5 text-[12.5px] font-semibold text-primary-foreground transition hover:bg-primary/90">Contact the store</a>
+          <a href="{% url 'faq' %}" class="rounded-full border border-border px-5 py-2.5 text-[12.5px] font-medium transition hover:border-primary hover:text-primary">Read the FAQ</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

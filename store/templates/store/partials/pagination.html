@@ -1,0 +1,24 @@
+<nav class="mt-12 flex items-center justify-center gap-2" aria-label="Pagination">
+  {% if page_obj.has_previous %}
+    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+       class="grid h-10 w-10 place-items-center rounded-full border border-border text-foreground transition hover:border-primary hover:text-primary" aria-label="Previous page">
+      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m14 6-6 6 6 6"/></svg>
+    </a>
+  {% endif %}
+
+  {% for num in page_obj.paginator.page_range %}
+    {% if num == page_obj.number %}
+      <span class="grid h-10 w-10 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{{ num }}</span>
+    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+      <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ num }}"
+         class="grid h-10 w-10 place-items-center rounded-full border border-border text-sm text-foreground transition hover:border-primary hover:text-primary">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+       class="grid h-10 w-10 place-items-center rounded-full border border-border text-foreground transition hover:border-primary hover:text-primary" aria-label="Next page">
+      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 6 6 6-6 6"/></svg>
+    </a>
+  {% endif %}
+</nav>

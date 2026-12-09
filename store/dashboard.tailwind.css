@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  [hidden] {
+    display: none !important;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-plum;
+  }
+}
+
+@layer components {
+  .dashboard-layout {
+    @apply grid min-h-screen grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr] md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[auto_1fr];
+  }
+
+  .dashboard-header {
+    @apply row-start-1 flex min-w-0 items-center justify-between gap-3 border-b border-stone-200 bg-white px-4 py-3 sm:px-6 md:col-start-2 lg:px-9;
+  }
+
+  .dashboard-sidebar {
+    @apply row-start-2 bg-sidebar px-4 py-4 md:col-start-1 md:row-span-2 md:row-start-1 md:px-5 md:py-7;
+  }
+
+  @media (max-width: 767px) {
+    .dashboard-sidebar[data-collapsed] {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .dashboard-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+  }
+
+  .dashboard-nav-link {
+    @apply flex min-h-12 items-center rounded-lg border-l-4 border-transparent px-3 py-2 font-medium text-stone-100 hover:bg-white/10 focus-visible:outline-white;
+  }
+
+  .dashboard-nav-link[aria-current="page"] {
+    @apply border-amber-300 bg-white/10 text-white;
+  }
+
+  .dashboard-content {
+    @apply row-start-3 min-w-0 px-4 py-8 sm:px-6 md:col-start-2 md:row-start-2 lg:px-9 lg:py-10;
+  }
+
+  .dashboard-title {
+    @apply text-3xl font-semibold tracking-tight sm:text-4xl;
+  }
+
+  .dashboard-panel {
+    @apply rounded-xl border border-stone-200 bg-white shadow-sm;
+  }
+
+  .dashboard-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-plum px-5 py-2 font-semibold text-white hover:bg-sidebar;
+  }
+
+  .dashboard-secondary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-100 disabled:opacity-40;
+  }
+
+  .dashboard-field label {
+    @apply block text-sm font-semibold text-stone-800;
+  }
+
+  .dashboard-field input:not([type="checkbox"]),
+  .dashboard-field select,
+  .dashboard-field textarea {
+    @apply mt-2 block min-h-12 w-full rounded-lg border border-stone-400 bg-white px-3 py-2 text-base;
+  }
+
+  .dashboard-field input[type="checkbox"] {
+    @apply mr-2 h-5 w-5 align-middle accent-plum;
+  }
+
+  .dashboard-field .errorlist {
+    @apply mt-2 text-sm font-medium text-red-800;
+  }
+
+  .dashboard-field .helptext {
+    @apply mt-2 text-sm text-stone-600;
+  }
+
+  .dashboard-danger {
+    @apply inline-flex min-h-11 items-center rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-800 hover:bg-red-50;
+  }
+}

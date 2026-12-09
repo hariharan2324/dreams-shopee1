@@ -1,0 +1,4 @@
+<form method="post" action="{% url 'cancel_order' order.order_number %}">
+  {% csrf_token %}
+  <button type="submit" class="rounded-full border border-border px-4 py-2 text-[12.5px] font-semibold text-destructive transition hover:border-destructive">Cancel order</button>
+</form>

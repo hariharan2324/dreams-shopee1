@@ -1,0 +1,14 @@
+{{ address_form.non_field_errors }}
+<div class="grid gap-4 sm:grid-cols-2">
+  {% for field in address_form %}
+    <div{% if field.name == 'line1' or field.name == 'line2' %} class="sm:col-span-2"{% endif %}>
+      <label for="{{ field.id_for_label }}" class="block text-[12px] font-medium">
+        {{ field.label }}{% if not field.field.required %} <span class="text-muted-foreground">(optional)</span>{% endif %}
+      </label>
+      {{ field }}
+      {% if field.errors %}
+        <div id="{{ field.auto_id }}_error" class="mt-1 text-[12px] text-destructive" role="alert">{{ field.errors }}</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

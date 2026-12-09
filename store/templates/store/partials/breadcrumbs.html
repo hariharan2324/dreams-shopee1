@@ -1,0 +1,10 @@
+<nav class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground" aria-label="Breadcrumb">
+  {% for crumb in crumbs %}
+    {% if not forloop.last %}
+      <a href="{{ crumb.url }}" class="transition hover:text-primary">{{ crumb.label }}</a>
+      <span class="text-border">/</span>
+    {% else %}
+      <span class="text-foreground/70" aria-current="page">{{ crumb.label }}</span>
+    {% endif %}
+  {% endfor %}
+</nav>

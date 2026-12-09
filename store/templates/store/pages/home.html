@@ -1,0 +1,179 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}{{ store_info.name }} — Fashion & clothing for the whole family{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="relative overflow-hidden bg-[#ece0d0]">
+  <div class="mx-auto grid max-w-8xl items-stretch lg:grid-cols-[1.02fr_1fr]">
+    <div class="flex flex-col justify-center px-4 pb-10 pt-12 sm:px-6 lg:px-12 lg:py-24 xl:px-16">
+      <p class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-primary/80">
+        <span class="h-px w-8 bg-primary/40"></span>{{ hero.eyebrow }}
+      </p>
+      <h1 class="mt-5 max-w-xl font-serif text-[2.6rem] leading-[1.06] tracking-[-0.015em] text-foreground sm:text-6xl lg:text-[4.2rem]">
+        {{ hero.title }}
+      </h1>
+      <p class="mt-5 max-w-md text-[15px] leading-relaxed text-foreground/70 sm:text-base">
+        {{ hero.subtitle }}
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="{% url 'shop_new' %}" class="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90">
+          {{ hero.cta }}
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'shop_sale' %}" class="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-7 py-3.5 text-sm font-semibold text-foreground transition hover:border-primary hover:text-primary">
+          Explore the sale
+        </a>
+      </div>
+    </div>
+
+    <div class="relative min-h-[300px] sm:min-h-[420px] lg:min-h-[600px]">
+      <img src="{% static hero.image %}" alt="Models wearing a plum Banarasi silk saree and an ivory festive kurta"
+           class="absolute inset-0 h-full w-full object-cover object-[62%_center]" fetchpriority="high">
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#ece0d0]/40 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#ece0d0]/70 lg:via-transparent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="mx-auto max-w-8xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Shop by category</p>
+      <h2 class="mt-2 font-serif text-3xl tracking-[-0.01em] sm:text-4xl">Dress the whole family</h2>
+    </div>
+    <a href="{% url 'shop' %}" class="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground/80 transition hover:text-primary">
+      All products
+      <svg viewBox="0 0 24 24" class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <div class="mt-8 grid gap-4 sm:grid-cols-3">
+    {% for category in categories %}
+      <a href="{% url 'shop_category' category.slug %}" class="group relative block overflow-hidden rounded-2xl bg-muted">
+        <div class="aspect-[4/5] sm:aspect-[3/4]">
+          {% if category.image_url or category.image %}
+            <img src="{% if category.image_url %}{{ category.image_url }}{% else %}{% static category.image %}{% endif %}" alt="{{ category.name }} collection"
+                 loading="lazy" class="h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.04]">
+          {% else %}
+            <div class="grid h-full w-full place-items-center bg-secondary text-muted-foreground">
+              <span class="font-serif text-4xl">{{ category.name|slice:":1" }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
+          <div>
+            <h3 class="font-serif text-2xl">{{ category.name }}</h3>
+            <p class="mt-1 text-[12.5px] text-white/70">{{ category.blurb }}</p>
+            <p class="mt-3 text-[11px] font-medium uppercase tracking-[0.16em] text-white/60">{{ category_counts|get_item:category.slug }} pieces</p>
+          </div>
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur transition group-hover:bg-white group-hover:text-ink">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- New arrivals -->
+<section class="mx-auto max-w-8xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Just in</p>
+      <h2 class="mt-2 font-serif text-3xl tracking-[-0.01em] sm:text-4xl">New arrivals</h2>
+    </div>
+    <a href="{% url 'shop_new' %}" class="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground/80 transition hover:text-primary">
+      View all
+      <svg viewBox="0 0 24 24" class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+  {% if new_arrivals %}
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+      {% for product in new_arrivals %}
+        {% include "store/partials/product_card.html" with product=product %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="mt-8 rounded-2xl border border-dashed border-border bg-card/60 px-6 py-10 text-center text-sm text-muted-foreground">
+      New arrivals will show up here as soon as pieces are added to the catalogue.
+    </p>
+  {% endif %}
+</section>
+
+<!-- Promo banner -->
+<section class="mx-auto max-w-8xl px-4 pt-16 sm:px-6 lg:px-8 lg:pt-20">
+  <div class="relative overflow-hidden rounded-3xl bg-ink">
+    <div class="grid items-stretch lg:grid-cols-[1.1fr_1fr]">
+      <div class="relative z-10 px-7 py-12 sm:px-12 sm:py-16 lg:px-16">
+        <p class="inline-flex items-center gap-2 rounded-full border border-gold/40 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-gold">
+          <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-gold"></span>Limited time
+        </p>
+        <h2 class="mt-6 max-w-lg font-serif text-3xl leading-tight text-white sm:text-[2.6rem]">
+          Festive offers on sarees and kidswear
+        </h2>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
+          Handpicked Banarasi silks, handloom cottons and celebration sets for little ones — at up to 20% off this month.
+        </p>
+        <a href="{% url 'shop_sale' %}" class="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-gold-foreground transition hover:bg-[#e5b765]">
+          Shop the sale
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="relative min-h-[240px]">
+        <img src="{% static promo_banner.image %}" alt="Banarasi silk saree with a gold zari border"
+             loading="lazy" class="absolute inset-0 h-full w-full object-cover object-center">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 via-ink/10 to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/20 lg:to-transparent"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Store visit -->
+<section class="mx-auto max-w-8xl px-4 pt-16 sm:px-6 lg:px-8">
+  <div class="grid overflow-hidden rounded-3xl border border-border bg-card lg:grid-cols-[1.2fr_1fr]">
+    <div class="px-7 py-10 sm:px-12 sm:py-14">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Visit our store</p>
+      <h2 class="mt-3 max-w-md font-serif text-3xl leading-tight sm:text-[2.2rem]">Try it on at Main Bazaar Road, Kelambakkam</h2>
+      <p class="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
+        Sarees, kurtis and kidswear in person, with honest fabric advice from our team. Order online for store pickup or home delivery.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="{% url 'contact' %}" class="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90">Contact the store</a>
+        <a href="{{ store_info.maps_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium transition hover:border-primary hover:text-primary">Get directions</a>
+      </div>
+    </div>
+    <div class="flex flex-col justify-center gap-5 border-t border-border bg-secondary/50 px-7 py-10 sm:px-10 lg:border-l lg:border-t-0">
+      <div class="flex items-start gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        </span>
+        <div>
+          <p class="text-sm font-semibold">Address</p>
+          {% for line in store_info.address_lines %}<p class="text-[13px] leading-relaxed text-muted-foreground">{{ line }}</p>{% endfor %}
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+        </span>
+        <div>
+          <p class="text-sm font-semibold">Open daily</p>
+          <p class="text-[13px] text-muted-foreground">{{ store_info.hours }}</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-primary">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c0-.6.4-1 1-1h3l1.5 4-2 1.2a12 12 0 0 0 6.3 6.3L15 13.5 19 15v3c0 .6-.4 1-1 1A15 15 0 0 1 4 5Z"/></svg>
+        </span>
+        <div>
+          <p class="text-sm font-semibold">Call or WhatsApp</p>
+          <a href="tel:{{ store_info.phone_link }}" class="text-[13px] text-muted-foreground transition hover:text-primary">{{ store_info.phone }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

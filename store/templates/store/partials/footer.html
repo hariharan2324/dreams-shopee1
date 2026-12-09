@@ -1,0 +1,72 @@
+{% load static %}
+<footer class="mt-20 bg-ink text-white/70">
+  <div class="mx-auto max-w-8xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div>
+        <a href="{% url 'home' %}" class="inline-flex flex-col leading-none">
+          <span class="text-[10px] font-semibold uppercase tracking-[0.38em] text-gold/80">Dream's</span>
+          <span class="mt-1 font-serif text-2xl font-semibold text-white">Shopee</span>
+        </a>
+        <p class="mt-4 max-w-xs text-sm leading-relaxed">{{ store_info.tagline }}</p>
+        <div class="mt-5 flex items-center gap-3">
+          <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" class="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-gold hover:text-gold">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-gold hover:text-gold">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.9.3-1.5 1.6-1.5H16.5V5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.5v7h3.4Z"/></svg>
+          </a>
+          <a href="https://wa.me/919876500000" target="_blank" rel="noopener" aria-label="WhatsApp" class="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-gold hover:text-gold">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Zm4.3 12.2c-.2.6-1.2 1.1-1.7 1.1-.5.1-1 .1-1.7-.1a11 11 0 0 1-5.4-4.7c-.4-.7-.6-1.4-.6-2 0-.6.4-1.4.8-1.7.2-.2.4-.3.7-.3h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.5l-.5.6c-.1.2-.2.3 0 .6.5.9 1.5 1.9 2.4 2.2.2.1.4.1.6-.1l.6-.6c.2-.2.4-.2.6-.1l1.5.8c.3.1.4.3.4.5s0 .8-.3 1.3Z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">Shop</h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a href="{% url 'shop' %}" class="transition hover:text-gold">All Products</a></li>
+          <li><a href="{% url 'shop_category' 'men' %}" class="transition hover:text-gold">Men</a></li>
+          <li><a href="{% url 'shop_category' 'women' %}" class="transition hover:text-gold">Women</a></li>
+          <li><a href="{% url 'shop_category' 'kids' %}" class="transition hover:text-gold">Kids</a></li>
+          <li><a href="{% url 'shop_new' %}" class="transition hover:text-gold">New Arrivals</a></li>
+          <li><a href="{% url 'shop_sale' %}" class="transition hover:text-gold">Sale</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">Help</h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a href="{% url 'faq' %}" class="transition hover:text-gold">FAQ</a></li>
+          <li><a href="{% url 'policy' 'shipping-policy' %}" class="transition hover:text-gold">Shipping Policy</a></li>
+          <li><a href="{% url 'policy' 'returns-policy' %}" class="transition hover:text-gold">Return &amp; Refund</a></li>
+          <li><a href="{% url 'policy' 'cancellation-policy' %}" class="transition hover:text-gold">Cancellation Policy</a></li>
+          <li><a href="{% url 'track_order' %}" class="transition hover:text-gold">Track My Order</a></li>
+          <li><a href="{% url 'contact' %}" class="transition hover:text-gold">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">Visit the store</h3>
+        <address class="mt-4 space-y-1 text-sm not-italic leading-relaxed">
+          {% for line in store_info.address_lines %}<p>{{ line }}</p>{% endfor %}
+          <p class="pt-2 text-white/50">{{ store_info.hours }}</p>
+          <p class="pt-2"><a href="tel:{{ store_info.phone_link }}" class="transition hover:text-gold">{{ store_info.phone }}</a></p>
+          <p><a href="mailto:{{ store_info.email }}" class="transition hover:text-gold">{{ store_info.email }}</a></p>
+        </address>
+        <a href="{{ store_info.maps_url }}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-gold hover:text-white">
+          Get directions
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-[12.5px] sm:flex-row sm:items-center sm:justify-between">
+      <p>© 2026 {{ store_info.name }}. All rights reserved.</p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a href="{% url 'about' %}" class="transition hover:text-gold">About Us</a>
+        <a href="{% url 'policy' 'privacy-policy' %}" class="transition hover:text-gold">Privacy Policy</a>
+        <a href="{% url 'policy' 'terms' %}" class="transition hover:text-gold">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </div>
+</footer>

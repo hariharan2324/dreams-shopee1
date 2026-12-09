@@ -1,0 +1,11 @@
+{% load static %}
+<div class="relative hidden lg:block">
+  <img src="{% static 'store/img/category-women.webp' %}" alt="Embroidered mustard kurti from Dream's Shopee"
+       class="absolute inset-0 h-full w-full object-cover object-center">
+  <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-ink/10"></div>
+  <div class="relative flex h-full flex-col justify-end p-12">
+    <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold">Dream's Shopee</p>
+    <h2 class="mt-4 max-w-sm font-serif text-[2.2rem] leading-tight text-white">{{ aside_title }}</h2>
+    <p class="mt-3 max-w-xs text-sm leading-relaxed text-white/70">{{ aside_text }}</p>
+  </div>
+</div>

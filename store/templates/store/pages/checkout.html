@@ -1,0 +1,145 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Checkout · {{ store_info.name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-8xl px-4 pt-6 sm:px-6 lg:px-8">
+  {% include "store/partials/breadcrumbs.html" %}
+</div>
+
+<section class="mx-auto max-w-8xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Step 2 of 3</p>
+      <h1 class="mt-2 font-serif text-[2.1rem] leading-tight sm:text-[2.7rem]">Checkout</h1>
+    </div>
+    <ol class="hidden items-center gap-2 text-[12px] text-muted-foreground sm:flex">
+      <li class="flex items-center gap-2"><span class="grid h-6 w-6 place-items-center rounded-full bg-success/15 text-success">✓</span>Bag</li>
+      <li class="h-px w-6 bg-border"></li>
+      <li class="flex items-center gap-2 font-medium text-foreground"><span class="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">2</span>Details</li>
+      <li class="h-px w-6 bg-border"></li>
+      <li class="flex items-center gap-2"><span class="grid h-6 w-6 place-items-center rounded-full border border-border">3</span>Order</li>
+    </ol>
+  </div>
+
+  <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-14">
+    <form id="checkout-form" method="post" novalidate class="space-y-8">
+      {% csrf_token %}
+      <input type="hidden" name="quote" value="{{ quote }}">
+      {% if checkout_error %}<p class="rounded-xl border border-destructive/30 p-4 text-sm text-destructive" role="alert">{{ checkout_error }}</p>{% endif %}
+      <!-- Contact -->
+      <section class="rounded-2xl border border-border bg-card p-6">
+        <h2 class="font-serif text-xl">Contact details</h2>
+        <p class="mt-1 text-[12.5px] text-muted-foreground">Enter the contact details for this order.</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="checkout-email" class="block text-[12px] font-medium text-foreground">Email</label>
+            <input id="checkout-email" type="email" name="email" value="{{ contact_form.email.value|default_if_none:"" }}" required
+                   class="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none">
+            {% for error in contact_form.email.errors %}<p class="mt-1 text-[12px] text-destructive">{{ error }}</p>{% endfor %}
+          </div>
+          <div>
+            <label for="checkout-phone" class="block text-[12px] font-medium text-foreground">Phone</label>
+            <input id="checkout-phone" type="tel" name="phone" value="{{ contact_form.phone.value|default_if_none:"" }}" required
+                   class="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none">
+            {% for error in contact_form.phone.errors %}<p class="mt-1 text-[12px] text-destructive">{{ error }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Shipping address -->
+      <section class="rounded-2xl border border-border bg-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-xl">Shipping address</h2>
+            <p class="mt-1 text-[12.5px] text-muted-foreground">Where should we deliver your order?</p>
+          </div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'account' %}?tab=addresses" class="text-[12.5px] font-medium text-primary underline underline-offset-4">Saved addresses</a>
+          {% endif %}
+        </div>
+
+        {% if address_confirmed %}
+          <p class="mt-4 text-sm text-success" role="status">Delivery address confirmed.</p>
+        {% endif %}
+
+        {% if saved_addresses %}
+          <div class="mt-5">
+            <label for="checkout-address-choice" class="block text-[12px] font-medium">Delivery address</label>
+            <select id="checkout-address-choice" name="address_choice" data-checkout-address-choice class="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none">
+              {% for address in saved_addresses %}
+                {% with address_id=address.pk|stringformat:"s" %}
+                  <option value="{{ address_id }}"{% if address_choice == address_id %} selected{% endif %}>{% if address.label %}{{ address.label }} &middot; {% endif %}{{ address.full_name }} &middot; {{ address.line1 }}, {{ address.city }} {{ address.pincode }}{% if address.is_default %} (Default){% endif %}</option>
+                {% endwith %}
+              {% endfor %}
+              <option value="new"{% if address_choice == 'new' %} selected{% endif %}>Enter a new address</option>
+            </select>
+          </div>
+        {% else %}
+          <input type="hidden" name="address_choice" value="new">
+        {% endif %}
+
+        <fieldset class="mt-5" data-checkout-new-address>
+          <legend class="sr-only">New delivery address</legend>
+          {% include "store/partials/address_fields.html" %}
+          {% if user.is_authenticated %}
+            <label class="mt-4 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted-foreground">
+              <input type="checkbox" name="save_address"{% if save_address %} checked{% endif %} class="h-4 w-4 rounded border-input text-primary focus:ring-primary">
+              Save this address
+            </label>
+          {% endif %}
+        </fieldset>
+        <button type="submit" name="action" value="address" class="mt-5 rounded-full border border-border px-4 py-2 text-[12.5px] font-medium transition hover:border-primary hover:text-primary">Use this address</button>
+      </section>
+
+      <section class="rounded-2xl border border-border bg-card p-6">
+        <h2 class="font-serif text-xl">Payment and delivery</h2>
+        <p class="mt-1 text-[12.5px] text-muted-foreground">Development orders are recorded without payment or shipping charges. They are not dispatched.</p>
+      </section>
+    </form>
+
+    <!-- Summary -->
+    <aside class="lg:sticky lg:top-28 lg:self-start">
+      <div class="rounded-2xl border border-border bg-card p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-xl">Order summary</h2>
+          <a href="{% url 'cart' %}" class="text-[12px] text-primary underline underline-offset-4">Edit bag</a>
+        </div>
+
+        <div class="mt-4 max-h-72 space-y-3 overflow-y-auto pr-1">
+          {% for item in cart_state.items %}
+            <div class="flex items-center gap-3">
+              <div class="relative grid h-16 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">
+                {% if item.image %}<img src="{{ item.image }}" alt="{{ item.name }}" class="h-full w-full object-cover">{% else %}<span aria-hidden="true">{{ item.name|first }}</span>{% endif %}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-[12.5px] font-medium">{{ item.name }}</p>
+                <p class="text-[11px] text-muted-foreground">{% if item.color %}{{ item.color }} &middot; {% endif %}{% if item.size %}{{ item.size }} &middot; {% endif %}Qty {{ item.qty }}</p>
+                {% if not item.available %}<p class="text-[11px] text-destructive">Check availability in your bag.</p>{% endif %}
+              </div>
+              <p class="text-[12.5px] font-medium">&#8377;{{ item.line_total|floatformat:"2g" }}</p>
+            </div>
+          {% empty %}
+            <p class="text-[12.5px] text-muted-foreground">Your bag is empty. <a href="{% url 'shop' %}" class="text-primary underline underline-offset-4">Add something first</a>.</p>
+          {% endfor %}
+        </div>
+
+        <div class="mt-5 space-y-3 border-t border-border pt-4 text-sm">
+          <div class="flex items-center justify-between"><span class="text-muted-foreground">Subtotal</span><span>&#8377;{{ cart_state.original_subtotal|floatformat:"2g" }}</span></div>
+          {% if cart_state.savings != "0.00" %}
+            <div class="flex items-center justify-between text-success"><span>Discount</span><span>&#8377;{{ cart_state.savings|floatformat:"2g" }}</span></div>
+          {% endif %}
+          <div class="flex items-center justify-between border-t border-border pt-3 text-base font-semibold"><span>Total</span><span>&#8377;{{ cart_state.total|floatformat:"2g" }}</span></div>
+        </div>
+
+        <button type="submit" form="checkout-form" name="action" value="place_order"{% if not quote %} disabled{% endif %} class="mt-6 w-full rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90 disabled:opacity-50">
+          Place order
+        </button>
+        {% if not order_placement_enabled %}<p class="mt-3 text-center text-[11.5px] text-muted-foreground">Order placement is disabled in this environment.</p>{% endif %}
+        <p class="mt-3 text-center text-[11.5px] text-muted-foreground">By placing this order you agree to our <a href="{% url 'policy' 'terms' %}" class="underline underline-offset-2">terms</a>.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

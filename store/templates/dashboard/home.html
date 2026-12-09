@@ -1,0 +1,19 @@
+{% extends "dashboard/shell.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block main %}
+<h1 class="dashboard-title">Dashboard</h1>
+<p class="mt-2 text-stone-600">Choose an area of your shop to open.</p>
+<div class="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
+  {% for module in modules %}
+    <a href="{{ module.url }}" class="dashboard-panel group flex items-start justify-between gap-3 p-5 hover:border-plum sm:p-6">
+      <div>
+        <h2 class="text-lg font-semibold text-plum">{{ module.label }}</h2>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">{{ module.description }}</p>
+      </div>
+      <span aria-hidden="true" class="text-xl leading-none text-plum">&rarr;</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

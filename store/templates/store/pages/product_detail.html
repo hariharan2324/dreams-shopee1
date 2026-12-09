@@ -1,0 +1,210 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}{{ product.name }} · {{ store_info.name }}{% endblock %}
+{% block description %}{{ product.description }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-8xl px-4 pt-6 sm:px-6 lg:px-8">
+  {% include "store/partials/breadcrumbs.html" %}
+</div>
+
+<section class="mx-auto max-w-8xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+  <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+
+    <!-- Gallery -->
+    <div data-gallery class="lg:sticky lg:top-28 lg:self-start">
+      <div class="relative overflow-hidden rounded-2xl bg-muted">
+        {% if product.primary_image_url %}
+          <img data-gallery-main src="{{ product.primary_image_url }}" alt="{{ product.name }}"
+               class="aspect-[3/4] w-full object-cover object-center">
+        {% else %}
+          <div class="grid aspect-[3/4] w-full place-items-center bg-muted text-muted-foreground">
+            <span class="font-serif text-5xl">{{ product.name|slice:":1" }}</span>
+          </div>
+        {% endif %}
+        {% if product.offer_percent %}
+          <span class="absolute left-4 top-4 rounded-full bg-primary px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary-foreground">{{ product.offer_percent }}% off</span>
+        {% endif %}
+      </div>
+      {% if product.images|length > 1 %}
+        <div class="mt-3 flex gap-3">
+          {% for image in product.images %}
+            <button type="button" data-gallery-thumb data-src="{{ image.url }}"
+                    class="h-20 w-16 overflow-hidden rounded-xl border-2 {% if forloop.first %}border-primary{% else %}border-transparent{% endif %} bg-muted transition hover:border-primary/60">
+              <img src="{{ image.url }}" alt="{{ image.alt }}" class="h-full w-full object-cover">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Details -->
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary/70">
+        <a href="{% url 'shop_category' product.category %}" class="hover:text-primary">{{ product.category_name }}</a>
+        {% if product.subcategory %}
+          <span class="mx-1 text-border">/</span>
+          <a href="{% url 'shop_subcategory' product.category product.subcategory %}" class="hover:text-primary">{{ product.subcategory_name }}</a>
+        {% endif %}
+      </p>
+
+      <h1 class="mt-3 font-serif text-[2rem] leading-tight tracking-[-0.015em] sm:text-[2.6rem]">{{ product.name }}</h1>
+      <p class="mt-2 text-[13px] text-muted-foreground">{% if product.fabric %}{{ product.fabric }} · {% endif %}{{ product.description }}</p>
+
+      <div class="mt-5 flex flex-wrap items-baseline gap-3">
+        <span class="text-2xl font-semibold">{{ product.selling_price|inr }}</span>
+        {% if product.offer_percent %}
+          <span class="text-base text-muted-foreground line-through">{{ product.price|inr }}</span>
+          <span class="rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent-foreground">Save {{ product.savings|inr }}</span>
+        {% endif %}
+      </div>
+      <p class="mt-1 text-[12px] text-muted-foreground">Inclusive of all taxes</p>
+
+      <div class="mt-6 flex items-center gap-2 text-[12.5px]">
+        {% if not product.in_stock %}
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-3 py-1.5 font-medium text-destructive">Out of stock</span>
+        {% elif product.low_stock %}
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-warning/10 px-3 py-1.5 font-medium text-warning">
+            <span class="h-1.5 w-1.5 rounded-full bg-warning"></span> Only {{ product.stock }} left
+          </span>
+        {% else %}
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1.5 font-medium text-success">
+            <span class="h-1.5 w-1.5 rounded-full bg-success"></span> In stock
+          </span>
+        {% endif %}
+      </div>
+
+      <form data-product-form
+            data-slug="{{ product.slug }}"
+            data-name="{{ product.name }}"
+            data-price="{{ product.selling_price }}"
+            data-mrp="{{ product.price }}"
+            data-image="{{ product.primary_image_url }}"
+            class="mt-8 space-y-6">
+
+        <!-- Colour -->
+        {% if product.color_options %}
+          <div>
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em]">Colour</p>
+              <p class="text-[12.5px] text-muted-foreground" data-color-label>{{ product.default_color }}</p>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2.5">
+              {% for color in product.color_options %}
+                <button type="button" data-option-color="{{ color.name }}"
+                        {% if not color.available %}disabled{% endif %}
+                        class="relative grid h-9 w-9 place-items-center rounded-full ring-1 ring-inset ring-black/10 transition {% if color.name == product.default_color %}ring-2 ring-offset-2 ring-primary{% endif %} {% if not color.available %}cursor-not-allowed opacity-35{% endif %}"
+                        style="background-color: {{ color.hex }}"
+                        aria-label="{{ color.name }}{% if not color.available %} — out of stock{% endif %}"
+                        title="{{ color.name }}{% if not color.available %} — out of stock{% endif %}">
+                  <svg data-color-check viewBox="0 0 24 24" class="h-4 w-4 text-white/90 drop-shadow {% if color.name != product.default_color %}hidden{% endif %}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Size -->
+        {% if product.size_options %}
+          <div>
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.2em]">Size</p>
+              <a href="{% url 'faq' %}#sizes" class="text-[12px] text-primary underline underline-offset-4">Size guide</a>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {% for size in product.size_options %}
+                <button type="button" data-option-size="{{ size.name }}"
+                        {% if not size.available %}disabled{% endif %}
+                        class="min-w-[52px] rounded-lg border px-4 py-2.5 text-[13px] font-medium transition {% if size.name == product.default_size %}border-primary bg-primary text-primary-foreground{% else %}border-border text-foreground hover:border-primary{% endif %} {% if not size.available %}cursor-not-allowed border-dashed text-muted-foreground line-through hover:border-border{% endif %}"
+                        title="{{ size.name }}{% if not size.available %} — out of stock{% endif %}">
+                  {{ size.name }}
+                </button>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="size" value="{{ product.default_size }}">
+            {% if product.color_options %}
+              <input type="hidden" name="color" value="{{ product.default_color }}">
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <!-- Quantity + actions -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center rounded-full border border-border">
+            <button type="button" data-qty-down class="grid h-11 w-11 place-items-center rounded-l-full text-foreground transition hover:bg-secondary" aria-label="Decrease quantity">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+            </button>
+            <input type="text" name="qty" value="1" inputmode="numeric" data-qty class="w-10 bg-transparent text-center text-sm font-semibold focus:outline-none" aria-label="Quantity">
+            <button type="button" data-qty-up class="grid h-11 w-11 place-items-center rounded-r-full text-foreground transition hover:bg-secondary" aria-label="Increase quantity">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+
+          <button type="submit"{% if not product.in_stock %} disabled{% endif %} class="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground shadow-soft transition hover:bg-primary/90 disabled:opacity-50">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            Add to bag
+          </button>
+
+          <button type="button" data-wishlist-toggle
+                  data-slug="{{ product.slug }}" data-name="{{ product.name }}"
+                  data-price="{{ product.selling_price }}" data-image="{{ product.primary_image_url }}"
+                  class="grid h-[50px] w-[50px] place-items-center rounded-full border border-border text-foreground transition hover:border-primary hover:text-primary"
+                  aria-label="Save to wishlist">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Accordions -->
+      <div class="mt-6 divide-y divide-border border-y border-border">
+        <details class="group py-4" open>
+          <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
+            Product details
+            <svg viewBox="0 0 24 24" class="h-4 w-4 text-muted-foreground transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="pt-3 text-[13.5px] leading-relaxed text-muted-foreground">
+            <p>{{ product.description }}</p>
+            <ul class="mt-3 space-y-1.5">
+              <li><span class="text-foreground">Fabric:</span> {{ product.fabric }}</li>
+              <li><span class="text-foreground">Colours:</span> {% for color in product.color_options %}{{ color.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>
+              <li><span class="text-foreground">Sizes:</span> {% for size in product.sizes %}{{ size }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>
+              {% if product.care_instructions %}<li><span class="text-foreground">Care:</span> {{ product.care_instructions }}</li>{% endif %}
+            </ul>
+          </div>
+        </details>
+        <details class="group py-4">
+          <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
+            Need help choosing a size?
+            <svg viewBox="0 0 24 24" class="h-4 w-4 text-muted-foreground transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="space-y-2 pt-3 text-[13.5px] leading-relaxed text-muted-foreground">
+            <p>S, M, L and XL follow standard Indian measurements. Between sizes? Size up for cotton, stay true for linen.</p>
+            <p>Ask us on <a href="https://wa.me/919876500000" class="text-primary underline underline-offset-4">WhatsApp</a> — we usually reply within an hour during store hours.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related %}
+  <section class="mx-auto max-w-8xl px-4 pb-20 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-t border-border pt-12">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">You may also like</p>
+        <h2 class="mt-2 font-serif text-2xl sm:text-3xl">Pairs well with this piece</h2>
+      </div>
+      <a href="{% url 'shop_category' product.category %}" class="group inline-flex items-center gap-1.5 text-sm font-medium text-foreground/80 transition hover:text-primary">
+        More {{ product.category_name|lower }}
+        <svg viewBox="0 0 24 24" class="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+      {% for item in related %}
+        {% include "store/partials/product_card.html" with product=item %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

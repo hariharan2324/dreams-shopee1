@@ -1,0 +1,83 @@
+{% load static %}
+<div class="space-y-7">
+  <!-- Categories -->
+  <div>
+    <h4 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">Category</h4>
+    <ul class="mt-3 space-y-1.5 text-[13.5px]">
+      <li>
+        <a href="{% url 'shop' %}" class="flex items-center justify-between rounded-lg px-2 py-1.5 transition hover:bg-secondary {% if not category and mode != 'new' and mode != 'sale' %}font-semibold text-primary{% else %}text-foreground/75{% endif %}">
+          All products
+        </a>
+      </li>
+      {% for cat in categories %}
+        <li>
+          <a href="{% url 'shop_category' cat.slug %}" class="flex items-center justify-between rounded-lg px-2 py-1.5 transition hover:bg-secondary {% if category.slug == cat.slug and not subcategory %}font-semibold text-primary{% else %}text-foreground/75{% endif %}">
+            {{ cat.name }}
+          </a>
+          {% if category.slug == cat.slug %}
+            <ul class="mb-1 ml-3 mt-1 space-y-1 border-l border-border pl-3 text-[13px]">
+              {% for sub in all_subcategories %}
+                {% if sub.category == cat.slug %}
+                  <li>
+                    <a href="{% url 'shop_subcategory' cat.slug sub.slug %}" class="block rounded px-1 py-1 transition hover:text-primary {% if subcategory.slug == sub.slug %}font-medium text-primary{% else %}text-muted-foreground{% endif %}">{{ sub.name }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </li>
+      {% endfor %}
+      <li><a href="{% url 'shop_new' %}" class="block rounded-lg px-2 py-1.5 transition hover:bg-secondary {% if mode == 'new' %}font-semibold text-primary{% else %}text-foreground/75{% endif %}">New arrivals</a></li>
+      <li><a href="{% url 'shop_sale' %}" class="block rounded-lg px-2 py-1.5 transition hover:bg-secondary {% if mode == 'sale' %}font-semibold text-destructive{% else %}text-foreground/75{% endif %}">Sale</a></li>
+    </ul>
+  </div>
+
+  <!-- Sizes -->
+  {% if available_sizes %}
+    <div>
+      <h4 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">Size</h4>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% for size in available_sizes %}
+          <label class="cursor-pointer">
+            <input type="checkbox" name="size" value="{{ size }}" class="peer sr-only" {% if size in selected_sizes %}checked{% endif %}>
+            <span class="inline-flex min-w-[42px] justify-center rounded-full border border-border px-3 py-1.5 text-xs text-foreground/75 transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground hover:border-primary">{{ size }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Colours -->
+  {% if available_colors %}
+    <div>
+      <h4 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">Colour</h4>
+      <div class="mt-3 space-y-1">
+        {% for color in available_colors %}
+          <label class="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1.5 text-[13px] text-foreground/75 transition hover:bg-secondary">
+            <input type="checkbox" name="color" value="{{ color.name }}" class="peer sr-only" {% if color.name in selected_colors %}checked{% endif %}>
+            <span class="h-4 w-4 rounded-full ring-1 ring-inset ring-black/10 peer-checked:ring-2 peer-checked:ring-primary peer-checked:ring-offset-2" style="background-color: {{ color.hex }}"></span>
+            <span class="peer-checked:font-medium peer-checked:text-foreground">{{ color.name }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Price -->
+  <div>
+    <h4 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">Price</h4>
+    <div class="mt-3 flex items-center gap-2">
+      <input type="number" name="min" min="0" placeholder="Min" value="{% if price_min %}{{ price_min }}{% endif %}"
+             class="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm focus:border-primary focus:outline-none">
+      <span class="text-muted-foreground">–</span>
+      <input type="number" name="max" min="0" placeholder="Max" value="{% if price_max %}{{ price_max }}{% endif %}"
+             class="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm focus:border-primary focus:outline-none">
+    </div>
+    <p class="mt-2 text-[11px] text-muted-foreground">Most pieces are between ₹399 and ₹5,999.</p>
+  </div>
+
+  <div class="space-y-2 border-t border-border pt-5">
+    <button type="submit" class="w-full rounded-full bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90">Apply filters</button>
+    <a href="{{ request.path }}" class="block rounded-full border border-border py-2.5 text-center text-sm font-medium transition hover:border-primary hover:text-primary">Clear all</a>
+  </div>
+</div>

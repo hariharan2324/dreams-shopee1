@@ -1,0 +1,46 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Order placed · {{ store_info.name }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-3xl px-4 pb-20 pt-14 text-center sm:px-6 lg:px-8">
+  <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success/12 text-success">
+    <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+  </span>
+  <p class="mt-6 text-[11px] font-semibold uppercase tracking-[0.26em] text-primary/70">Thank you</p>
+  <h1 class="mt-3 font-serif text-[2.2rem] leading-tight sm:text-5xl">Your order was placed</h1>
+  <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
+    Your development order has been recorded. Order number
+    <span class="font-semibold text-foreground">{{ order.order_number }}</span>.
+  </p>
+
+  <div class="mt-10 rounded-2xl border border-border bg-card p-6 text-left">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Order</p>
+        <p class="font-serif text-lg">{{ order.order_number }}</p>
+      </div>
+      <span class="rounded-full bg-success/10 px-3 py-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-success">{{ order.get_order_status_display }}</span>
+    </div>
+
+    <div class="mt-4 space-y-4">
+      {% include "store/partials/order_lines.html" %}
+    </div>
+
+    <div class="mt-5 space-y-2 border-t border-border pt-4 text-[13px]">
+      <div class="flex justify-between"><span>Subtotal</span><span>&#8377;{{ order.subtotal|floatformat:"2g" }}</span></div>
+      {% if order.discount %}
+        <div class="flex justify-between text-success"><span>Discount</span><span>&#8377;{{ order.discount|floatformat:"2g" }}</span></div>
+      {% endif %}
+      <div class="flex justify-between font-semibold"><span>Total</span><span>&#8377;{{ order.total_amount|floatformat:"2g" }}</span></div>
+      <p class="text-muted-foreground">Payment: {{ order.get_payment_status_display }}. No payment was collected.</p>
+    </div>
+  </div>
+
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    <a href="{% url 'track_order' %}?order={{ order.order_number }}" class="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90">Track this order</a>
+    <a href="{% url 'shop' %}" class="rounded-full border border-border px-6 py-3 text-sm font-medium transition hover:border-primary hover:text-primary">Continue shopping</a>
+  </div>
+</section>
+{% endblock %}

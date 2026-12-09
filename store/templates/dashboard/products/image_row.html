@@ -1,0 +1,18 @@
+<div class="rounded-lg border border-stone-200 p-4" data-row>
+  {% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+  {% if row.non_field_errors %}<div class="mb-3 text-sm text-red-800" role="alert">{{ row.non_field_errors }}</div>{% endif %}
+  <div class="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
+    <img class="h-28 w-28 rounded-lg bg-stone-100 object-cover" data-photo-preview
+         {% if row.instance.pk and row.instance.image %}src="{{ row.instance.image.url }}" alt="{{ row.instance.alt_text|default:'Product photo' }}"{% else %}alt="Selected photo preview" hidden{% endif %}>
+    <div class="grid gap-3">
+      {% include "dashboard/products/field.html" with field=row.image %}
+      {% include "dashboard/products/field.html" with field=row.alt_text %}
+      {% include "dashboard/products/field.html" with field=row.sort_order %}
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" class="dashboard-secondary" data-move="-1" hidden>Move up</button>
+        <button type="button" class="dashboard-secondary" data-move="1" hidden>Move down</button>
+        {% include "dashboard/products/field.html" with field=row.DELETE %}
+      </div>
+    </div>
+  </div>
+</div>

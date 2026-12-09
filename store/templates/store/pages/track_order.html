@@ -1,0 +1,65 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}Track order · {{ store_info.name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-8xl px-4 pt-6 sm:px-6 lg:px-8">
+  {% include "store/partials/breadcrumbs.html" %}
+</div>
+
+<section class="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+  <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">Order status</p>
+  <h1 class="mt-2 font-serif text-[2.1rem] leading-tight sm:text-[2.7rem]">Track your order</h1>
+  <p class="mt-2 max-w-lg text-sm text-muted-foreground">Enter the order number from your confirmation page. For guest orders, use the same browser session.</p>
+
+  <form method="get" class="mt-6 flex flex-col gap-3 sm:flex-row">
+    <div class="flex-1">
+      <label for="order-number" class="sr-only">Order number</label>
+      <input id="order-number" type="text" name="order" value="{{ lookup }}" placeholder="Order number" maxlength="40"
+             class="w-full rounded-full border border-input bg-card px-5 py-3.5 text-sm focus:border-primary focus:outline-none">
+    </div>
+    <button type="submit" class="rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90">Track order</button>
+  </form>
+
+  {% if lookup and not order %}
+    <div class="mt-8 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm">
+      <p class="font-medium text-destructive">We could not find order “{{ lookup }}”.</p>
+      <p class="mt-1 text-muted-foreground">Check the number and try again, or <a href="{% url 'contact' %}" class="text-primary underline underline-offset-4">contact the store</a> and we will look it up.</p>
+    </div>
+  {% endif %}
+
+  {% if order %}
+    <div class="mt-8 rounded-2xl border border-border bg-card p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Order</p>
+          <p class="mt-1 break-all font-serif text-xl">{{ order.order_number }}</p>
+          <p class="mt-1 text-[12.5px] text-muted-foreground">Placed {{ order.created_at|date:"j M Y, g:i A" }} &middot; Payment: {{ order.get_payment_status_display }}</p>
+        </div>
+        <span class="rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-wide {% if order.order_status == 'cancelled' %}bg-destructive/10 text-destructive{% else %}bg-secondary{% endif %}">{{ order.get_order_status_display }}</span>
+      </div>
+
+      <div class="mt-5 space-y-3">
+        {% include "store/partials/order_lines.html" %}
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-[13px]">
+        <p class="text-muted-foreground">Delivery address: {{ order.delivery_line1 }}, {{ order.delivery_city }} {{ order.delivery_pincode }}</p>
+        <p>Total <span class="ml-1 font-semibold">&#8377;{{ order.total_amount|floatformat:"2g" }}</span></p>
+      </div>
+      {% if cancellation_error %}
+        <p class="mt-4 text-sm text-destructive" role="alert">{{ cancellation_error }}</p>
+      {% endif %}
+      {% if can_cancel %}
+        <div class="mt-4">{% include "store/partials/cancel_order.html" %}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/60 p-5 text-[13px]">
+    <p class="text-muted-foreground">Something looks wrong?</p>
+    <a href="{% url 'contact' %}" class="font-medium text-primary underline underline-offset-4">Contact the store</a>
+    <a href="https://wa.me/{{ store_info.whatsapp|slice:'1:' }}" class="font-medium text-primary underline underline-offset-4">WhatsApp us</a>
+  </div>
+</section>
+{% endblock %}

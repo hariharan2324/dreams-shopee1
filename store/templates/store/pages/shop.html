@@ -1,0 +1,129 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}{{ heading }} · {{ store_info.name }}{% endblock %}
+{% block description %}{{ intro }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-8xl px-4 py-6 sm:px-6 lg:px-8">
+  {% include "store/partials/breadcrumbs.html" %}
+</div>
+
+<section class="mx-auto max-w-8xl px-4 pb-4 sm:px-6 lg:px-8">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-primary/70">
+        {% if mode == 'new' %}Just in{% elif mode == 'sale' %}Limited time{% else %}The collection{% endif %}
+      </p>
+      <h1 class="mt-2 font-serif text-[2.1rem] leading-tight tracking-[-0.015em] sm:text-[2.7rem]">{{ heading }}</h1>
+      <p class="mt-2 max-w-xl text-sm text-muted-foreground">{{ intro }}</p>
+    </div>
+    <p class="text-[13px] text-muted-foreground"><span class="font-semibold text-foreground">{{ total_count }}</span> {% if total_count == 1 %}piece{% else %}pieces{% endif %}</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-8xl px-4 pb-20 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-12">
+
+    <!-- Desktop filters -->
+    <aside class="hidden lg:block">
+      <div class="sticky top-28">
+        <form action="{{ request.path }}" method="get" class="rounded-2xl border border-border bg-card/60 p-5">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+          {% if mode == 'new' %}<input type="hidden" name="new" value="1">{% endif %}
+          {% if mode == 'sale' %}<input type="hidden" name="sale" value="1">{% endif %}
+          {% include "store/partials/filter_fields.html" %}
+        </form>
+      </div>
+    </aside>
+
+    <div>
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <button type="button" data-filters-open class="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-[13px] font-medium transition hover:border-primary hover:text-primary lg:hidden">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+          Filters
+          {% if filter_count %}
+            <span class="grid h-5 w-5 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">{{ filter_count }}</span>
+          {% endif %}
+        </button>
+
+        <p class="hidden text-[13px] text-muted-foreground sm:block">
+          Showing <span class="font-medium text-foreground">{{ page_obj.start_index }}–{{ page_obj.end_index }}</span> of {{ total_count }}
+        </p>
+
+        <form action="{{ request.path }}" method="get" class="flex items-center gap-2">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          {% for size in selected_sizes %}<input type="hidden" name="size" value="{{ size }}">{% endfor %}
+          {% for color in selected_colors %}<input type="hidden" name="color" value="{{ color }}">{% endfor %}
+          {% if price_min %}<input type="hidden" name="min" value="{{ price_min }}">{% endif %}
+          {% if price_max %}<input type="hidden" name="max" value="{{ price_max }}">{% endif %}
+          {% if mode == 'new' %}<input type="hidden" name="new" value="1">{% endif %}
+          {% if mode == 'sale' %}<input type="hidden" name="sale" value="1">{% endif %}
+          <label for="sort" class="text-[13px] text-muted-foreground">Sort</label>
+          <select id="sort" name="sort" onchange="this.form.submit()"
+                  class="rounded-full border border-border bg-card px-4 py-2 text-[13px] font-medium text-foreground focus:border-primary focus:outline-none">
+            {% for value, label in sort_options %}
+              <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button type="submit" class="rounded-full bg-primary px-4 py-2 text-[13px] text-primary-foreground">Go</button></noscript>
+        </form>
+      </div>
+
+      {% if active_filters %}
+        <div class="flex flex-wrap items-center gap-2 py-4">
+          {% for filter in active_filters %}
+            <a href="{{ filter.url }}" class="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-[12px] font-medium text-secondary-foreground transition hover:bg-accent">
+              {{ filter.label }}
+              <svg viewBox="0 0 24 24" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </a>
+          {% endfor %}
+          <a href="{{ request.path }}" class="text-[12px] font-medium text-primary underline underline-offset-4">Clear all</a>
+        </div>
+      {% endif %}
+
+      {% if products %}
+        <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-5 xl:grid-cols-3">
+          {% for product in products %}
+            {% include "store/partials/product_card.html" with product=product %}
+          {% endfor %}
+        </div>
+        {% include "store/partials/pagination.html" %}
+      {% else %}
+        <div class="mt-10 rounded-2xl border border-dashed border-border bg-card/60 px-6 py-16 text-center">
+          <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-secondary text-primary">
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <h2 class="mt-4 font-serif text-xl">No pieces match those filters</h2>
+          <p class="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">Try removing a filter or search for something else — our collection changes often.</p>
+          <a href="{{ request.path }}" class="mt-6 inline-flex rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90">Reset filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Mobile filter drawer -->
+<div id="filters-drawer" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-ink/40 backdrop-blur-sm" data-filters-close></div>
+  <div class="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-background shadow-panel">
+    <div class="flex items-center justify-between border-b border-border px-5 py-4">
+      <h2 class="font-serif text-lg">Filters</h2>
+      <button type="button" data-filters-close class="grid h-9 w-9 place-items-center rounded-full hover:bg-secondary" aria-label="Close filters">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto px-5 py-5">
+      <form action="{{ request.path }}" method="get">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+        {% if mode == 'new' %}<input type="hidden" name="new" value="1">{% endif %}
+        {% if mode == 'sale' %}<input type="hidden" name="sale" value="1">{% endif %}
+        {% include "store/partials/filter_fields.html" %}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

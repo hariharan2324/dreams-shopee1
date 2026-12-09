@@ -1,0 +1,15 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Administration{% endblock %} | Dream Shopee</title>
+  <link rel="icon" href="{% static 'store/img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'store/css/dashboard.css' %}">
+</head>
+<body class="min-h-screen bg-stone-50 text-stone-900 antialiased">
+  {% block body %}{% endblock %}
+</body>
+</html>

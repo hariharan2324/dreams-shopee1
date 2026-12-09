@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block body %}
+<a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-10 focus:bg-white focus:p-3" href="#main">Skip to content</a>
+<div class="dashboard-layout">
+  <header class="dashboard-header">
+    <div class="flex min-w-0 items-center gap-2">
+      <button type="button" class="dashboard-secondary md:hidden" data-dashboard-menu aria-controls="dashboard-sidebar" aria-expanded="false" hidden>Menu</button>
+      <span class="font-semibold text-plum md:hidden">Dream Shopee</span>
+      <span class="hidden font-medium text-stone-700 md:inline">Administration</span>
+    </div>
+    <div class="flex min-w-0 items-center gap-4">
+      <span class="hidden max-w-52 truncate text-sm text-stone-600 sm:inline">{{ user.get_full_name|default:user.email }}</span>
+      <form method="post" action="{% url 'dashboard:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="dashboard-secondary whitespace-nowrap">Sign out</button>
+      </form>
+    </div>
+  </header>
+
+  <aside id="dashboard-sidebar" class="dashboard-sidebar">
+    <a href="{% url 'dashboard:home' %}" class="mb-8 hidden text-xl font-semibold tracking-tight text-white md:block">Dream Shopee</a>
+    <nav aria-label="Administration" class="grid gap-1.5">
+      <a href="{% url 'dashboard:home' %}" class="dashboard-nav-link"{% if section == 'home' %} aria-current="page"{% endif %}>Dashboard</a>
+      {% for module in modules %}
+        <a href="{{ module.url }}" class="dashboard-nav-link"{% if section == module.key %} aria-current="page"{% endif %}>{{ module.label }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <main id="main" class="dashboard-content">
+    <div class="mx-auto max-w-5xl">
+      {% for message in messages %}
+        <p class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900" role="status">{{ message }}</p>
+      {% endfor %}
+      {% block main %}{% endblock %}
+    </div>
+  </main>
+</div>
+<script src="{% static 'store/js/dashboard.js' %}" defer></script>
+{% block dashboard_scripts %}{% endblock %}
+{% endblock %}

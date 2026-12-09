@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ store_info.name }} — Fashion &amp; clothing for the whole family{% endblock %}</title>
+  <meta name="description" content="{% block description %}Shop sarees, kurtis, shirts, kidswear and festive wear online at {{ store_info.name }}, {{ store_info.city }}.{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ store_info.name }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#66224d">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="icon" href="{% static 'store/img/favicon.svg' %}" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: '#fdf9f4',
+            foreground: '#24151f',
+            card: '#ffffff',
+            primary: { DEFAULT: '#66224d', foreground: '#fdf8f1' },
+            secondary: { DEFAULT: '#f5ede4', foreground: '#432135' },
+            muted: { DEFAULT: '#f6efe8', foreground: '#705d69' },
+            accent: { DEFAULT: '#f3e6d2', foreground: '#432135' },
+            gold: { DEFAULT: '#d9a850', foreground: '#331b06' },
+            success: '#258651',
+            warning: '#dd881b',
+            destructive: '#c22a34',
+            border: '#e5dcd4',
+            input: '#ded6cd',
+            ink: '#2b1524',
+          },
+          fontFamily: {
+            sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          maxWidth: { '8xl': '88rem' },
+          boxShadow: {
+            soft: '0 10px 30px -18px rgba(36, 21, 31, 0.35)',
+'panel': '0 24px 60px -30px rgba(36, 21, 31, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="{% static 'store/css/store.css' %}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="min-h-screen bg-background font-sans text-foreground antialiased">
+  {% include "store/partials/header.html" %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "store/partials/footer.html" %}
+
+  <div id="toast-stack" class="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex flex-col items-center gap-2 px-4" aria-live="polite"></div>
+
+  {{ cart_state|json_script:"cart-state" }}
+  {{ wishlist_state|json_script:"wishlist-state" }}
+  <script src="{% static 'store/js/store.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

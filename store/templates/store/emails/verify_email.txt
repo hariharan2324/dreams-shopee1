@@ -1,0 +1,16 @@
+Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+Thanks for creating an account at {{ store.name }}. Please confirm your email
+address so we can send order updates and keep your account secure:
+
+{{ verification_url }}
+
+This link expires in {{ expires_in }}. If it stops working, sign in and choose
+"Resend verification email" on your account page.
+
+If you did not create this account, you can ignore this email.
+
+{{ store.name }}
+{{ store.address_lines.0 }}
+{{ store.address_lines.1 }}
+{{ store.phone }}

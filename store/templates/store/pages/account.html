@@ -1,0 +1,199 @@
+{% extends "store/base.html" %}
+{% load static store_extras %}
+
+{% block title %}My account · {{ store_info.name }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-8xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+  <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6">
+    <div class="flex items-center gap-4">
+      <span class="grid h-14 w-14 place-items-center rounded-full bg-primary font-serif text-xl text-primary-foreground">
+        {{ customer.first_name|first }}
+      </span>
+      <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">My account</p>
+        <h1 class="mt-1 font-serif text-2xl leading-tight sm:text-3xl">Hello, {{ customer.first_name }}</h1>
+        <p class="mt-0.5 text-[12.5px] text-muted-foreground">Member since {{ customer.member_since }} · {{ customer.email }}</p>
+      </div>
+    </div>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="rounded-full border border-border px-5 py-2.5 text-[13px] font-medium transition hover:border-primary hover:text-primary">Sign out</button>
+    </form>
+  </div>
+
+  {% if not customer.email_verified %}
+    <div class="mt-4 rounded-2xl border border-gold/40 bg-gold/[0.08] p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="max-w-xl">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary/70">One more step</p>
+          <p class="mt-1.5 text-[15px] font-medium">Verify your email address</p>
+          <p class="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+            We sent a link to <span class="font-medium text-foreground">{{ customer.email }}</span>. Confirm it to place orders and receive order updates.
+          </p>
+          {% if verification_notice == 'sent' %}
+            <p class="mt-2 text-[12.5px] font-medium text-success" role="status">A new verification email is on its way to {{ customer.email }}.</p>
+          {% elif verification_notice == 'limited' %}
+            <p class="mt-2 text-[12.5px] text-destructive" role="alert">Please wait {{ verification_wait }} seconds before requesting another email.</p>
+          {% elif verification_notice == 'required' %}
+            <p class="mt-2 text-[12.5px] text-destructive" role="alert">Verify your email address before you place an order.</p>
+          {% endif %}
+        </div>
+        <form method="post" action="{% url 'resend_verification' %}">
+          {% csrf_token %}
+          {% if resend_wait %}
+            <button type="submit" disabled class="rounded-full border border-border bg-card px-5 py-2.5 text-[13px] font-medium text-muted-foreground opacity-60">Resend in {{ resend_wait }}s</button>
+          {% else %}
+            <button type="submit" class="rounded-full border border-primary/30 bg-card px-5 py-2.5 text-[13px] font-semibold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground">Resend verification email</button>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+    <!-- Sidebar -->
+    <aside>
+      <nav class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
+        <a href="?tab=profile" class="shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-medium transition lg:rounded-lg {% if active_tab == 'profile' %}bg-secondary text-primary{% else %}text-foreground/70 hover:bg-secondary/60{% endif %}">Profile</a>
+        <a href="?tab=orders" class="shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-medium transition lg:rounded-lg {% if active_tab == 'orders' %}bg-secondary text-primary{% else %}text-foreground/70 hover:bg-secondary/60{% endif %}">Orders</a>
+        <a href="?tab=addresses" class="shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-medium transition lg:rounded-lg {% if active_tab == 'addresses' %}bg-secondary text-primary{% else %}text-foreground/70 hover:bg-secondary/60{% endif %}">Addresses</a>
+        <a href="{% url 'wishlist' %}" class="shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-medium text-foreground/70 transition hover:bg-secondary/60 lg:rounded-lg">Wishlist</a>
+        <a href="{% url 'track_order' %}" class="shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-medium text-foreground/70 transition hover:bg-secondary/60 lg:rounded-lg">Track order</a>
+      </nav>
+      <div class="mt-6 hidden rounded-2xl bg-secondary/70 p-4 text-[12px] leading-relaxed text-muted-foreground lg:block">
+        <p class="font-medium text-foreground">Need help?</p>
+        <p class="mt-1">Call <a href="tel:{{ store_info.phone_link }}" class="text-primary underline underline-offset-2">{{ store_info.phone }}</a> or <a href="{% url 'contact' %}" class="text-primary underline underline-offset-2">message us</a>.</p>
+      </div>
+    </aside>
+
+    <div>
+      {% if active_tab == 'orders' %}
+        <div class="flex items-end justify-between gap-3">
+          <h2 class="font-serif text-2xl">Your orders</h2>
+          <p class="text-[12.5px] text-muted-foreground">{{ orders|length }} orders</p>
+        </div>
+        <div class="mt-5 space-y-4">
+          {% for order in orders %}
+            <article class="rounded-2xl border border-border bg-card p-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+                <div>
+                  <p class="font-medium">{{ order.order_number }}</p>
+                  <p class="text-[12px] text-muted-foreground">Placed {{ order.created_at|date:"j M Y" }} · Payment: {{ order.get_payment_status_display }}</p>
+                </div>
+                <span class="rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide
+                  {% if order.order_status == 'delivered' %}bg-success/10 text-success{% elif order.order_status == 'shipped' %}bg-primary/10 text-primary{% elif order.order_status == 'cancelled' %}bg-destructive/10 text-destructive{% else %}bg-warning/10 text-warning{% endif %}">
+                  {{ order.get_order_status_display }}
+                </span>
+              </div>
+              <div class="mt-4 space-y-3">
+                {% include "store/partials/order_lines.html" %}
+              </div>
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <p class="text-[13px]">Total <span class="ml-1 font-semibold">&#8377;{{ order.total_amount|floatformat:"2g" }}</span></p>
+                <div class="flex flex-wrap gap-2">
+                  <a href="{% url 'track_order' %}?order={{ order.order_number }}" class="rounded-full bg-primary px-4 py-2 text-[12.5px] font-semibold text-primary-foreground transition hover:bg-primary/90">Track</a>
+                  <a href="{% url 'contact' %}" class="rounded-full border border-border px-4 py-2 text-[12.5px] font-medium transition hover:border-primary hover:text-primary">Need help?</a>
+                  {% if order.pk in cancellable_order_ids %}
+                    {% include "store/partials/cancel_order.html" %}
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% empty %}
+            <p class="text-sm text-muted-foreground">You have not placed any orders yet.</p>
+          {% endfor %}
+        </div>
+
+      {% elif active_tab == 'addresses' %}
+        <div class="flex items-end justify-between gap-3">
+          <h2 class="font-serif text-2xl">Saved addresses</h2>
+          {% if not address_form %}
+            <a href="{% url 'address_add' %}" class="rounded-full border border-border px-4 py-2 text-[12.5px] font-medium transition hover:border-primary hover:text-primary">+ Add address</a>
+          {% endif %}
+        </div>
+        {% if address_form %}
+          <form method="post" class="mt-5 rounded-2xl border border-border bg-card p-6">
+            {% csrf_token %}
+            <h3 class="mb-4 font-serif text-xl">{% if editing_address %}Edit address{% else %}Add address{% endif %}</h3>
+            {% include "store/partials/address_fields.html" %}
+            <div class="mt-5 flex items-center gap-4">
+              <button type="submit" class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Save address</button>
+              <a href="{% url 'account' %}?tab=addresses" class="text-sm text-muted-foreground underline">Cancel</a>
+            </div>
+          </form>
+        {% endif %}
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          {% for address in customer.addresses %}
+            <article class="rounded-2xl border {% if address.is_default %}border-primary/40 bg-primary/[0.03]{% else %}border-border bg-card{% endif %} p-5">
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/70">{{ address.label|default:"Delivery address" }}</p>
+                {% if address.is_default %}<span class="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">Default</span>{% endif %}
+              </div>
+              <p class="mt-3 text-sm font-medium">{{ address.full_name }}</p>
+              <p class="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                {% for line in address.summary_lines %}{{ line }}<br>{% endfor %}{{ address.phone_number }}
+              </p>
+              <div class="mt-4 flex flex-wrap gap-3 text-[12.5px]">
+                <a href="{% url 'address_edit' address.pk %}" class="font-medium text-primary underline underline-offset-4">Edit</a>
+                <form method="post" action="{% url 'address_delete' address.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="text-muted-foreground underline underline-offset-4">Remove</button>
+                </form>
+                {% if not address.is_default %}
+                  <form method="post" action="{% url 'address_default' address.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="font-medium text-primary underline underline-offset-4">Make default</button>
+                  </form>
+                {% endif %}
+              </div>
+            </article>
+          {% empty %}
+            {% if not address_form %}<p class="text-sm text-muted-foreground">You have no saved addresses yet.</p>{% endif %}
+          {% endfor %}
+        </div>
+
+      {% else %}
+        <h2 class="font-serif text-2xl">Personal details</h2>
+        <div class="mt-5 rounded-2xl border border-border bg-card p-6">
+          <form data-demo-form data-message="Profile saving will be connected once accounts are in place." class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="acc-name" class="block text-[12px] font-medium">Full name</label>
+              <input id="acc-name" type="text" value="{{ customer.name }}" class="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="acc-phone" class="block text-[12px] font-medium">Phone</label>
+              <input id="acc-phone" type="tel" value="{{ customer.phone }}" class="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label for="acc-email" class="block text-[12px] font-medium">Email</label>
+              <input id="acc-email" type="email" value="{{ customer.email }}" class="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="rounded-full bg-primary px-6 py-2.5 text-[13px] font-semibold text-primary-foreground transition hover:bg-primary/90">Save changes</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+          <a href="?tab=orders" class="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Orders</p>
+            <p class="mt-2 font-serif text-2xl">{{ order_count }}</p>
+            <p class="mt-1 text-[12.5px] text-muted-foreground">View order history</p>
+          </a>
+          <a href="?tab=addresses" class="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Addresses</p>
+            <p class="mt-2 font-serif text-2xl">{{ customer.addresses|length }}</p>
+            <p class="mt-1 text-[12.5px] text-muted-foreground">Manage delivery details</p>
+          </a>
+          <a href="{% url 'wishlist' %}" class="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Wishlist</p>
+            <p class="mt-2 font-serif text-2xl" data-wishlist-count-text>0</p>
+            <p class="mt-1 text-[12.5px] text-muted-foreground">Pieces you saved</p>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

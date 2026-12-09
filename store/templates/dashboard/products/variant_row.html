@@ -1,0 +1,11 @@
+<div class="rounded-lg border border-stone-200 p-4" data-row>
+  {% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+  {% if row.non_field_errors %}<div class="mb-3 text-sm text-red-800" role="alert">{{ row.non_field_errors }}</div>{% endif %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% include "dashboard/products/field.html" with field=row.size %}
+    {% include "dashboard/products/field.html" with field=row.color %}
+    {% include "dashboard/products/field.html" with field=row.sku %}
+    {% include "dashboard/products/field.html" with field=row.stock_quantity %}
+    {% include "dashboard/products/field.html" with field=row.DELETE %}
+  </div>
+</div>

@@ -1,0 +1,59 @@
+{% extends "dashboard/shell.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block main %}
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="dashboard-title">Products</h1>
+    <p class="mt-2 text-stone-600">Manage your online catalogue and stock.</p>
+  </div>
+  {% if perms.store.add_product %}<a class="dashboard-primary" href="{% url 'dashboard:product_add' %}">Add product</a>{% endif %}
+</div>
+
+<form method="get" class="dashboard-panel mt-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5">
+  {% for field in filters %}{% include "dashboard/products/field.html" %}{% endfor %}
+  <div class="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
+    <button class="dashboard-secondary" type="submit">Apply filters</button>
+    <a class="dashboard-secondary" href="{% url 'dashboard:products' %}">Clear filters</a>
+  </div>
+</form>
+
+<div class="dashboard-panel mt-5">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 p-4 sm:p-5">
+    <p class="font-semibold">{{ product_page.paginator.count }} product{{ product_page.paginator.count|pluralize }}</p>
+  </div>
+  <ul class="divide-y divide-stone-200">
+    {% for product in product_page %}
+      <li class="grid gap-3 p-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:p-5">
+        <div class="min-w-0">
+          <p class="break-words font-semibold text-stone-900">{{ product.name }}</p>
+          <p class="mt-1 break-words text-sm text-stone-600">{{ product.sku }} &middot; {{ product.category }}{% if product.subcategory %} / {{ product.subcategory.name }}{% endif %}</p>
+        </div>
+        <div class="text-sm text-stone-600">
+          <p><span class="font-medium text-stone-900">&#8377;{{ product.selling_price|floatformat:"2g" }}</span> &middot; {{ product.online_stock|default_if_none:0 }} online</p>
+          <p class="mt-1">
+            {% if product.archived_at %}<span class="font-medium text-stone-700">Archived</span>
+            {% elif product.is_published %}<span class="font-medium text-emerald-700">Published</span>
+            {% else %}<span class="font-medium text-stone-700">Draft</span>{% endif %}
+            {% if product.is_new_arrival %} &middot; New Arrival{% endif %}
+            {% if product.is_on_sale %} &middot; Sale{% endif %}
+          </p>
+        </div>
+        {% if perms.store.change_product %}
+          <a class="dashboard-secondary justify-self-start" href="{% url 'dashboard:product_edit' product.pk %}" aria-label="Edit {{ product.name }}">Edit</a>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="p-5 text-stone-600">No products match these filters.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% if product_page.paginator.num_pages > 1 %}
+  <nav class="mt-4 flex flex-wrap items-center gap-3" aria-label="Product pages">
+    {% if product_page.has_previous %}<a class="dashboard-secondary" href="{% querystring page=product_page.previous_page_number %}">Previous</a>{% endif %}
+    <span class="text-sm text-stone-600">Page {{ product_page.number }} of {{ product_page.paginator.num_pages }}</span>
+    {% if product_page.has_next %}<a class="dashboard-secondary" href="{% querystring page=product_page.next_page_number %}">Next</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}
